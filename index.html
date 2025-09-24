@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chat de Vídeo Aleatório</title>
+    
+    <script>
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', 'SEU_PIXEL_ID'); // SUBSTITUA PELO SEU ID DE PIXEL
+        fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=SEU_PIXEL_ID&ev=PageView&noscript=1" // SUBSTITUA PELO SEU ID DE PIXEL
+    /></noscript>
+    
+    <style>
+        :root {
+            --primary-purple: #8e2de2;
+            --secondary-purple: #4a00e0;
+            --dark-background: #1a1a1a;
+            --medium-gray: #333;
+            --light-gray: #ccc;
+            --text-color: #f0f0f0;
+            --button-hover: #a049f5;
+            --red-alert: #e74c3c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--dark-background);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: #2c2c2c;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .top-bar {
+            background-color: #222;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+            z-index: 10;
+        }
+
+        .top-bar .logo {
+            height: 30px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .top-bar .subscribe-button {
+            background: linear-gradient(90deg, var(--primary-purple), var(--secondary-purple));
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: background 0.3s ease;
+        }
+
+        .top-bar .subscribe-button:hover {
+            opacity: 0.9;
+        }
+
+        .content-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            padding-bottom: 80px;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-color: #2c2c2c;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        #screen1 {
+            justify-content: center;
+            text-align: center;
+            gap: 25px;
+        }
+
+        #screen1 h1 {
+            font-size: 1.8em;
+            margin-bottom: 30px;
+        }
+
+        .welcome-button {
+            width: 80%;
+            max-width: 300px;
+            padding: 18px;
+            background: linear-gradient(90deg, var(--primary-purple), var(--secondary-purple));
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.1s ease;
+        }
+        .welcome-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #screen2 {
+            justify-content: space-between;
+        }
+
+        .video-placeholder, #main-video-feed {
+            width: 95%;
+            aspect-ratio: 16/9;
+            background-color: var(--medium-gray);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1em;
+            color: var(--light-gray);
+            overflow: hidden;
+            position: relative;
+            margin-top: 15px;
+        }
+
+        .video-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .video-controls button {
+            background-color: var(--medium-gray);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            color: var(--text-color);
+            font-size: 1.5em;
+        }
+        .video-controls button.active {
+            background-color: var(--primary-purple);
+        }
+        .video-controls button:hover {
+            background-color: #444;
+        }
+        .video-controls button.active:hover {
+            background-color: var(--button-hover);
+        }
+        .video-controls button i {
+            pointer-events: none;
+        }
+
+        .find-button {
+            width: 80%;
+            max-width: 300px;
+            padding: 18px;
+            background: linear-gradient(90deg, var(--primary-purple), var(--secondary-purple));
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.1s ease;
+            text-align: center;
+            display: block;
+            margin-top: 20px;
+        }
+        .find-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #screen3 {
+            flex-direction: column;
+            gap: 20px;
+            text-align: center;
+        }
+        #screen3 .loading-spinner {
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid var(--primary-purple);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #screen3 p {
+            font-size: 1.2em;
+        }
+
+        .credit-display {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            font-weight: bold;
+            z-index: 5;
+        }
+        
+        #screen4 {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        #main-video-feed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        
+        .user-miniview {
+            position: absolute;
+            top: 70px;
+            right: 15px;
+            width: 90px;
+            height: 120px;
+            background-color: var(--medium-gray);
+            border: 2px solid var(--primary-purple);
+            border-radius: 8px;
+            overflow: hidden;
+            z-index: 5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.8em;
+            color: var(--light-gray);
+        }
+        .user-miniview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .user-miniview i {
+            font-size: 2em;
+        }
+        .message-box {
+            position: absolute;
+            bottom: 80px;
+            left: 20px;
+            width: 70%;
+            max-width: 300px;
+            z-index: 6;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .message {
+            background-color: rgba(0, 0, 0, 0.6);
+            padding: 8px 12px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            backdrop-filter: blur(5px);
+            align-self: flex-start;
+            animation: slideIn 0.3s ease-out;
+        }
+        .message.sent {
+            background-color: rgba(0, 123, 255, 0.6);
+            align-self: flex-end;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .call-controls-bar {
+            background-color: #222;
+            padding: 10px;
+            width: 100%;
+            z-index: 10;
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column; /* Empilha os elementos verticalmente */
+            justify-content: center;
+            align-items: center;
+            max-width: 600px;
+            border-radius: 10px 10px 0 0;
+            gap: 10px; /* Espaçamento entre as duas linhas de botões */
+        }
+
+        .call-controls-bar .control-elements {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .call-controls-bar .chat-input-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 0 10px;
+            gap: 5px;
+        }
+        
+        .call-controls-bar button {
+            background-color: var(--medium-gray);
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            color: var(--text-color);
+            font-size: 1.2em;
+            flex-shrink: 0;
+        }
+
+        .call-controls-bar button.active {
+            background-color: var(--primary-purple);
+        }
+
+        .call-controls-bar button:hover {
+            background-color: #444;
+        }
+
+        .call-controls-bar button.active:hover {
+            background-color: var(--button-hover);
+        }
+
+        .call-controls-bar .chat-input-area input {
+            flex-grow: 1;
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: 1px solid #555;
+            background-color: #444;
+            color: var(--text-color);
+            font-size: 1em;
+            outline: none;
+            flex-shrink: 1;
+            min-width: 0;
+        }
+
+        .call-controls-bar .chat-input-area .icon-button {
+            background-color: var(--primary-purple);
+            font-size: 1.2em;
+        }
+        .call-controls-bar .chat-input-area .icon-button.skip-button {
+            background: linear-gradient(90deg, #cc1c1c, #940a0a);
+        }
+        .call-controls-bar .chat-input-area .icon-button.heart-button {
+            background: linear-gradient(90deg, #ff007f, #b3005f);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background-color: #2c2c2c;
+            padding: 30px 20px;
+            border-radius: 15px;
+            max-width: 90%;
+            width: 400px;
+            text-align: center;
+            position: relative;
+            animation: scaleIn 0.3s ease-out;
+            border: 2px solid var(--primary-purple);
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1.5em;
+            color: #aaa;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .modal-content .close-btn:hover {
+            color: white;
+        }
+
+        .modal-content h2 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+        
+        .modal-content .discount-text {
+            color: #FFD700;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .modal-content .plan-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .modal-content .plan-buttons button {
+            padding: 15px;
+            background: linear-gradient(90deg, var(--primary-purple), var(--secondary-purple));
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content .plan-buttons button:hover {
+            transform: translateY(-2px);
+        }
+
+        .plan-price {
+            font-size: 1em;
+            margin-left: 10px;
+        }
+        
+        .plan-price .original-price {
+            text-decoration: line-through;
+            opacity: 0.7;
+            font-size: 0.9em;
+            margin-right: 5px;
+        }
+        
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <img src="sua_logo.png" alt="Logo" class="logo" id="logo-image">
+            <button class="subscribe-button" id="buyCreditsButton">Comprar inscrição</button>
+        </div>
+
+        <div class="content-area">
+            <div id="screen1" class="screen" style="display: flex;">
+                <h1>Bem-vindo ao chat de vídeo</h1>
+                <button class="welcome-button" id="startChatButton">INICIAR CHAT</button>
+            </div>
+
+            <div id="screen2" class="screen">
+                <video id="user-camera-preview" class="video-placeholder" playsinline autoplay muted></video>
+                <div class="video-controls">
+                    <button id="micToggle"><i class="fas fa-microphone-slash"></i></button>
+                    <button id="cameraToggle"><i class="fas fa-video-slash"></i></button>
+                </div>
+                <button class="find-button" id="findCallButton">ENCONTRAR CHAMADA</button>
+            </div>
+
+            <div id="screen3" class="screen">
+                <div class="loading-spinner"></div>
+                <p>Procurando a pessoa perfeita...</p>
+                <div class="credit-display">Créditos: <span id="searchingCreditCount">3</span></div>
+                <div class="user-miniview" id="searchingMiniview">
+                    <video id="searching-miniview-video" playsinline autoplay muted></video>
+                </div>
+            </div>
+
+            <div id="screen4" class="screen">
+                <video id="main-video-feed" playsinline></video>
+                <div class="user-miniview" id="activeCallMiniview">
+                    <video id="active-miniview-video" playsinline autoplay muted></video>
+                </div>
+                <div class="message-box" id="messageBox"></div>
+            </div>
+
+            <div class="modal-overlay" id="offerModal">
+                <div class="modal-content">
+                    <span class="close-btn" id="closeModalBtn">&times;</span>
+                    <h2>ADQUIRA CRÉDITOS</h2>
+                    <p class="discount-text">PROMOÇÃO DE 50% NA SUA PRIMEIRA COMPRA!</p>
+                    
+                    <div class="plan-buttons">
+                        <button onclick="window.location.href='venda10min.html'">
+                            10 MINUTOS
+                            <span class="plan-price">
+                                <span class="original-price">R$ 31,80</span> R$ 15,90
+                            </span>
+                        </button>
+                        <button onclick="window.location.href='venda20min.html'">
+                            20 MINUTOS
+                            <span class="plan-price">
+                                <span class="original-price">R$ 51,80</span> R$ 25,90
+                            </span>
+                        </button>
+                        <button onclick="window.location.href='venda30min.html'">
+                            30 MINUTOS
+                            <span class="plan-price">
+                                <span class="original-price">R$ 71,80</span> R$ 35,90
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="callControlsBar" class="call-controls-bar" style="display: none;">
+            <div class="control-elements">
+                <button id="micControl"><i class="fas fa-microphone"></i></button>
+                <button id="audioControl"><i class="fas fa-volume-up"></i></button>
+            </div>
+            
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="Escreva a sua mensagem...">
+                <button id="sendMessageButton" class="icon-button heart-button"><i class="fas fa-heart"></i></button>
+                <button id="skipCallButton" class="skip-button icon-button"><i class="fas fa-forward"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const screens = {
+            screen1: document.getElementById('screen1'),
+            screen2: document.getElementById('screen2'),
+            screen3: document.getElementById('screen3'),
+            screen4: document.getElementById('screen4')
+        };
+        const callControlsBar = document.getElementById('callControlsBar');
+
+        const userCameraPreview = document.getElementById('user-camera-preview');
+        const micToggle = document.getElementById('micToggle');
+        const cameraToggle = document.getElementById('cameraToggle');
+        const findCallButton = document.getElementById('findCallButton');
+        let isCameraOn = false;
+        let isMicOn = false;
+
+        const startChatButton = document.getElementById('startChatButton');
+        const searchingCreditCount = document.getElementById('searchingCreditCount');
+        const searchingMiniviewVideo = document.getElementById('searching-miniview-video');
+        const mainVideoFeed = document.getElementById('main-video-feed');
+        const activeMiniviewVideo = document.getElementById('active-miniview-video');
+        const messageBox = document.getElementById('messageBox');
+        const chatInput = document.getElementById('chatInput');
+        const sendMessageButton = document.getElementById('sendMessageButton');
+        const skipCallButton = document.getElementById('skipCallButton');
+        const buyCreditsButton = document.getElementById('buyCreditsButton');
+        const offerModal = document.getElementById('offerModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const micControl = document.getElementById('micControl');
+        const audioControl = document.getElementById('audioControl');
+
+        let credits = 3;
+        const videos = [
+            { src: 'video1.mp4', responses: ['Olá! Tudo bem?', 'Que legal! De onde você é?'] },
+            { src: 'video2.mp4', responses: ['Oi! Que bom te ver aqui.', 'Você parece legal.'] },
+            { src: 'video3.mp4', responses: ['E aí, animado?', 'Vamos conversar?'] }
+        ];
+        let currentVideoIndex = 0;
+        let callTimer;
+        const CALL_DURATION = 15000;
+
+        let userStream = null;
+
+        function showScreen(screenId) {
+            for (let id in screens) {
+                screens[id].style.display = 'none';
+            }
+            screens[screenId].style.display = 'flex';
+
+            if (screenId === 'screen4') {
+                callControlsBar.style.display = 'flex';
+            } else {
+                callControlsBar.style.display = 'none';
+            }
+        }
+
+        function showOfferModal() {
+            offerModal.style.display = 'flex';
+        }
+
+        function hideOfferModal() {
+            offerModal.style.display = 'none';
+        }
+
+        async function startUserCamera() {
+            if (userStream) {
+                userCameraPreview.srcObject = userStream;
+                searchingMiniviewVideo.srcObject = userStream;
+                activeMiniviewVideo.srcObject = userStream;
+                return;
+            }
+            try {
+                userStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+                userCameraPreview.srcObject = userStream;
+                searchingMiniviewVideo.srcObject = userStream;
+                activeMiniviewVideo.srcObject = userStream;
+            } catch (err) {
+                userCameraPreview.style.display = 'none';
+                searchingMiniviewVideo.style.display = 'none';
+                activeMiniviewVideo.style.display = 'none';
+            }
+        }
+
+        function stopUserCamera() {
+            if (userStream) {
+                userStream.getTracks().forEach(track => track.stop());
+                userStream = null;
+            }
+        }
+
+        function clearMessages() {
+            messageBox.innerHTML = '';
+        }
+
+        function addMessage(text, isSent = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            if (isSent) {
+                messageDiv.classList.add('sent');
+            }
+            messageDiv.textContent = text;
+            messageBox.appendChild(messageDiv);
+            messageBox.scrollTop = messageBox.scrollHeight;
+        }
+
+        // --- Event Handlers ---
+        startChatButton.addEventListener('click', () => {
+            showScreen('screen2');
+            startUserCamera();
+        });
+
+        findCallButton.addEventListener('click', () => {
+            if (credits <= 0) {
+                showOfferModal();
+                return;
+            }
+
+            credits--;
+            
+            showScreen('screen3');
+            searchingCreditCount.textContent = credits;
+            
+            setTimeout(() => {
+                startActiveCall();
+            }, 3000);
+        });
+
+        function startActiveCall() {
+            if (currentVideoIndex >= videos.length) {
+                endActiveCall();
+                return;
+            }
+
+            showScreen('screen4');
+            
+            mainVideoFeed.src = videos[currentVideoIndex].src;
+            mainVideoFeed.play();
+            
+            callTimer = setTimeout(() => {
+                endActiveCall();
+            }, CALL_DURATION);
+        }
+
+        function endActiveCall() {
+            clearTimeout(callTimer);
+            mainVideoFeed.pause();
+            mainVideoFeed.currentTime = 0;
+            clearMessages();
+            currentVideoIndex++;
+            
+            showScreen('screen2');
+            
+            if (credits <= 0) {
+                showOfferModal();
+            }
+        }
+        
+        skipCallButton.addEventListener('click', endActiveCall);
+
+        sendMessageButton.addEventListener('click', () => {
+            const message = chatInput.value.trim();
+            if (message) {
+                addMessage(message, true);
+                chatInput.value = '';
+                
+                setTimeout(() => {
+                    if (currentVideoIndex < videos.length) {
+                        const videoResponses = videos[currentVideoIndex].responses;
+                        const randomIndex = Math.floor(Math.random() * videoResponses.length);
+                        addMessage(videoResponses[randomIndex]);
+                    }
+                }, 2000);
+            }
+        });
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessageButton.click();
+            }
+        });
+
+        micToggle.addEventListener('click', () => {
+            isMicOn = !isMicOn;
+            micToggle.classList.toggle('active', isMicOn);
+            micToggle.innerHTML = isMicOn ? '<i class="fas fa-microphone"></i>' : '<i class="fas fa-microphone-slash"></i>';
+            if (userStream && userStream.getAudioTracks().length > 0) {
+                userStream.getAudioTracks()[0].enabled = isMicOn;
+            }
+        });
+
+        cameraToggle.addEventListener('click', () => {
+            isCameraOn = !isCameraOn;
+            cameraToggle.classList.toggle('active', isCameraOn);
+            cameraToggle.innerHTML = isCameraOn ? '<i class="fas fa-video"></i>' : '<i class="fas fa-video-slash"></i>';
+            if (userStream && userStream.getVideoTracks().length > 0) {
+                userStream.getVideoTracks()[0].enabled = isCameraOn;
+            }
+        });
+
+        micControl.addEventListener('click', () => {
+            micControl.classList.toggle('active');
+            micControl.innerHTML = micControl.classList.contains('active') ? '<i class="fas fa-microphone"></i>' : '<i class="fas fa-microphone-slash"></i>';
+            if (userStream && userStream.getAudioTracks().length > 0) {
+                userStream.getAudioTracks()[0].enabled = micControl.classList.contains('active');
+            }
+        });
+
+        audioControl.addEventListener('click', () => {
+            audioControl.classList.toggle('active');
+            audioControl.innerHTML = audioControl.classList.contains('active') ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+            mainVideoFeed.muted = !mainVideoFeed.muted;
+        });
+        
+        buyCreditsButton.addEventListener('click', showOfferModal);
+        closeModalBtn.addEventListener('click', hideOfferModal);
+
+        showScreen('screen1');
+    </script>
+</body>
+</html>
